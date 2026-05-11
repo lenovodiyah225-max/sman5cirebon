@@ -1,0 +1,130 @@
+<template layout="MainLayout">
+  <div class="max-w-6xl mx-auto space-y-10 mb-20">
+    
+    <!-- Hero & Search Section -->
+    <div class="bg-white/40 dark:bg-slate-900/40 backdrop-blur-3xl p-7 rounded-3xl shadow-[0_40px_80px_rgba(99,102,241,0.08)] border border-white/50 dark:border-slate-800 relative overflow-hidden">
+      <!-- Decoration -->
+      <div class="absolute -top-16 -right-16 w-48 h-48 bg-indigo-500/10 rounded-full blur-3xl"></div>
+      
+      <div class="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+        <div class="space-y-3">
+          <div class="inline-flex items-center gap-2 bg-gradient-to-r from-indigo-600 to-cyan-500 px-5 py-1.5 rounded-full shadow-lg shadow-indigo-600/20 w-fit">
+            <h2 class="text-[10px] font-bold text-white uppercase tracking-[0.2em]">{{ lang === 'id' ? 'Eksplorasi Kampus' : 'Campus Exploration' }}</h2>
+          </div>
+          <h1 class="text-2xl font-extrabold text-slate-800 dark:text-white leading-tight">
+            {{ lang === 'id' ? 'Temukan Institusi' : 'Find Institution' }}<br/>
+            <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-cyan-500">{{ lang === 'id' ? 'Pendidikan Tinggi' : 'Higher Education' }}</span>
+          </h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400 font-medium max-w-xs leading-relaxed">
+            {{ lang === 'id' ? 'Pilih kategori institusi untuk memfokuskan pencarian Anda sesuai minat.' : 'Select institution category to focus your search according to your interests.' }}
+          </p>
+          
+          <!-- Category Filters -->
+          <div class="flex flex-wrap gap-1.5 pt-2">
+             <button @click="filterByType('all')"
+                     :class="currentType === 'all' ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/20' : 'bg-slate-50 dark:bg-slate-800 text-slate-500 hover:bg-slate-100'"
+                     class="px-4 py-1.5 rounded-lg text-[9px] font-black uppercase tracking-widest transition-all">
+               {{ lang === 'id' ? 'Semua' : 'All' }}
+             </button>
+             <button v-for="t in types" :key="t" 
+                     @click="filterByType(t)"
+                     :class="currentType === t ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/20' : 'bg-slate-50 dark:bg-slate-800 text-slate-500 hover:bg-slate-100'"
+                     class="px-4 py-1.5 rounded-lg text-[9px] font-black uppercase tracking-widest transition-all">
+               {{ t }}
+             </button>
+          </div>
+
+          <div class="pt-6 flex items-center gap-3">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{{ ptns.length }} {{ lang === 'id' ? 'Institusi Terdata' : 'Institutions Listed' }}</span>
+          </div>
+        </div>
+
+        <div class="w-full md:w-80 space-y-4">
+          <div class="relative group">
+            <input type="text" v-model="ptnSearch" @keyup.enter="handleSearch"
+                   :placeholder="lang === 'id' ? 'Cari nama kampus...' : 'Search campus name...'" 
+                   class="w-full bg-white dark:bg-slate-800 border-2 border-slate-100 dark:border-slate-700 rounded-2xl px-5 py-3 text-sm text-slate-700 dark:text-slate-100 focus:outline-none focus:ring-4 focus:ring-indigo-500/10 transition-all shadow-sm group-hover:shadow-md">
+            <button @click="handleSearch" class="absolute right-2 top-2 w-9 h-9 bg-indigo-600 text-white rounded-xl flex items-center justify-center hover:bg-indigo-700 transition-all shadow-lg shadow-indigo-600/20">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+            </button>
+          </div>
+          
+          <div class="space-y-2">
+            <p class="text-[9px] font-black text-slate-400 uppercase tracking-widest ml-1">{{ lang === 'id' ? 'Filter Berdasarkan Provinsi' : 'Filter By Province' }}</p>
+            <div class="flex gap-1.5 overflow-x-auto pb-1.5 scrollbar-hide">
+               <button @click="filterByProvince('all')"
+                       :class="currentProvince === 'all' ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/20' : 'bg-white dark:bg-slate-800 text-slate-500 border-slate-100 dark:border-slate-700 hover:border-indigo-400'"
+                       class="px-4 py-1.5 rounded-lg text-[9px] font-bold uppercase tracking-widest border transition-all whitespace-nowrap">
+                 {{ lang === 'id' ? 'Semua Wilayah' : 'All Regions' }}
+               </button>
+               <button v-for="prov in provinces" :key="prov" 
+                       @click="filterByProvince(prov)"
+                       :class="currentProvince === prov ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/20 border-indigo-600' : 'bg-white dark:bg-slate-800 text-slate-500 border-slate-100 dark:border-slate-700 hover:border-indigo-400'"
+                       class="px-4 py-1.5 rounded-lg text-[9px] font-bold uppercase tracking-widest border transition-all whitespace-nowrap">
+                 {{ prov }}
+               </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PTN Grid -->
+    <div v-if="ptns && ptns.length > 0" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div v-for="ptn in ptns" :key="ptn.id" class="group bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1 flex flex-col p-6">
+        
+        <!-- Card Header: Badge -->
+        <div class="flex justify-between items-center mb-6">
+          <span class="bg-indigo-600 text-white px-3 py-1 rounded-lg text-[9px] font-black uppercase tracking-[0.1em] shadow-sm">
+            {{ ptn.type }}
+          </span>
+          <div class="flex items-center gap-2 text-slate-400">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path></svg>
+            <span class="text-[9px] font-bold uppercase tracking-widest">{{ ptn.province }}</span>
+          </div>
+        </div>
+
+        <div class="flex-1 flex flex-col">
+          <div class="flex items-start gap-3 mb-4">
+            <div v-if="ptn.website" class="w-9 h-9 rounded-lg bg-white dark:bg-slate-800 p-1 shadow-sm border border-slate-100 dark:border-slate-700 shrink-0 flex items-center justify-center overflow-hidden">
+               <img :src="'https://www.google.com/s2/favicons?domain=' + ptn.website + '&sz=128'" 
+                    :alt="'Logo ' + ptn.name" 
+                    class="w-full h-full object-contain" 
+                    @error="$event.target.style.display='none'" />
+            </div>
+            <h3 class="text-lg font-black text-slate-900 dark:text-white leading-tight group-hover:text-indigo-600 transition-colors">
+              {{ ptn.name }}
+            </h3>
+          </div>
+          
+          <p class="text-slate-600 dark:text-slate-400 text-xs line-clamp-3 mb-6 font-medium leading-relaxed">
+            {{ ptn.description }}
+          </p>
+
+          <div class="mt-auto pt-6 border-t border-slate-100 dark:border-slate-800 space-y-4">
+            <div class="flex items-center gap-2">
+               <div class="w-7 h-7 rounded-lg bg-slate-50 dark:bg-slate-800 flex items-center justify-center text-sm">🏛️</div>
+               <span class="text-[10px] font-black text-slate-500 uppercase tracking-widest">{{ ptn.city }}</span>
+            </div>
+            <a :href="'/ptn/' + ptn.slug" class="w-full bg-slate-900 dark:bg-indigo-600 text-white py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-indigo-600 transition-all shadow-lg flex items-center justify-center gap-2 group/btn">
+              {{ lang === 'id' ? 'Lihat Detail Kampus' : 'View Campus Details' }}
+              <svg class="w-3.5 h-3.5 transform group-hover/btn:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path></svg>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Empty State -->
+    <div v-else class="bg-white/40 dark:bg-slate-900/40 backdrop-blur-3xl p-20 rounded-[3rem] text-center border border-slate-100 dark:border-slate-800">
+      <div class="w-24 h-24 bg-slate-50 dark:bg-slate-800 rounded-full flex items-center justify-center mx-auto mb-6">
+        <svg class="w-12 h-12 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+      </div>
+      <h3 class="text-xl font-bold text-slate-800 dark:text-slate-100 mb-2">{{ lang === 'id' ? 'Kampus tidak ditemukan' : 'Campus not found' }}</h3>
+      <p class="text-slate-500 dark:text-slate-400 max-w-md mx-auto">{{ lang === 'id' ? 'Maaf, kami tidak dapat menemukan kampus yang Anda cari. Coba gunakan kata kunci lain.' : 'Sorry, we couldn\'t find the campus you\'re looking for. Try using other keywords.' }}</p>
+      <button @click="resetFilters" class="mt-8 text-indigo-600 font-bold uppercase text-xs tracking-widest hover:underline">{{ lang === 'id' ? 'Reset Pencarian' : 'Reset Search' }}</button>
+    </div>
+
+  </div>
+</template>

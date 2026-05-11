@@ -1,0 +1,68 @@
+<template>
+  <div class="min-h-screen bg-slate-900 flex items-center justify-center py-12 px-6 relative overflow-x-hidden overflow-y-auto">
+    <div class="absolute w-[500px] h-[500px] bg-blue-600/20 rounded-full blur-3xl -top-32 -left-32 pointer-events-none"></div>
+    <div class="absolute w-[400px] h-[400px] bg-purple-600/20 rounded-full blur-3xl -bottom-32 -right-32 pointer-events-none"></div>
+
+    <div class="w-full max-w-md bg-white/10 backdrop-blur-xl border border-white/20 p-6 rounded-3xl shadow-2xl relative z-10">
+      <div class="text-center mb-8">
+        <h1 class="text-2xl font-bold text-white tracking-widest uppercase mb-2">Pilih Identitas</h1>
+        <p class="text-xs font-semibold text-slate-400">Lengkapi profil Anda untuk melanjutkan</p>
+      </div>
+
+      <div class="grid grid-cols-2 gap-4 mb-8">
+        <button 
+          @click="roleSelection.role = 'Siswa'"
+          :class="roleSelection.role === 'Siswa' ? 'bg-blue-600 border-blue-400' : 'bg-slate-800/50 border-slate-700'"
+          class="p-4 rounded-2xl border-2 transition-all group text-left"
+        >
+          <div class="w-10 h-10 rounded-xl bg-blue-500/20 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
+            <svg class="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5z" />
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
+            </svg>
+          </div>
+          <h3 class="text-white font-bold uppercase tracking-widest text-[10px]">Siswa</h3>
+          <p class="text-[9px] text-slate-400 mt-1 font-semibold">Akses nilai & konsultasi AI</p>
+        </button>
+
+        <button 
+          @click="roleSelection.role = 'Guru_BK'"
+          :class="roleSelection.role === 'Guru_BK' ? 'bg-purple-600 border-purple-400' : 'bg-slate-800/50 border-slate-700'"
+          class="p-4 rounded-2xl border-2 transition-all group text-left"
+        >
+          <div class="w-10 h-10 rounded-xl bg-purple-500/20 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
+            <svg class="w-5 h-5 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+            </svg>
+          </div>
+          <h3 class="text-white font-bold uppercase tracking-widest text-[10px]">Guru BK</h3>
+          <p class="text-[9px] text-slate-400 mt-1 font-semibold">Kelola data & monitoring</p>
+        </button>
+      </div>
+
+      <div class="space-y-6" v-if="roleSelection.role">
+        <div>
+          <label class="block text-xs font-bold text-slate-300 uppercase tracking-widest mb-2">
+            {{ roleSelection.role === 'Siswa' ? 'Nomor Induk Siswa Nasional (NISN)' : 'Nomor Induk Pegawai (NIP)' }}
+          </label>
+          <input 
+            v-model="roleSelection.nisn_nip"
+            type="text" 
+            :placeholder="roleSelection.role === 'Siswa' ? 'Masukkan NISN Anda' : 'Masukkan NIP Anda'"
+            class="w-full bg-slate-800/50 border border-slate-700 text-white px-4 py-3 rounded-xl focus:outline-none focus:border-blue-500 transition-colors font-semibold"
+          >
+          <p v-if="roleSelection.error" class="text-red-400 text-xs mt-2 font-bold">{{ roleSelection.error }}</p>
+        </div>
+
+        <button 
+          @click="submitRole"
+          :disabled="!roleSelection.nisn_nip || roleSelection.isLoading"
+          class="w-full bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white font-bold py-4 rounded-xl uppercase tracking-widest text-sm shadow-[0_0_15px_rgba(37,99,235,0.4)] transition-all"
+        >
+          <span v-if="!roleSelection.isLoading">Selesaikan Pendaftaran</span>
+          <span v-else>Memproses...</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</template>

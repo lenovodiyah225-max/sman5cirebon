@@ -1,0 +1,136 @@
+<template layout="MainLayout">
+  <div class="max-w-6xl mx-auto">
+    <!-- Selection Screen -->
+    <div v-if="!gradeInputMode" class="bg-white/40 dark:bg-slate-900/60 backdrop-blur-3xl p-12 rounded-[3rem] border border-white dark:border-slate-800 shadow-2xl text-center">
+      <div class="max-w-2xl mx-auto space-y-10">
+        <div class="space-y-4">
+          <h2 class="text-3xl font-black text-slate-900 dark:text-white tracking-tight">Pilih Metode Input Nilai</h2>
+          <p class="text-slate-500 dark:text-slate-400 font-medium">Tentukan bagaimana Anda ingin memasukkan data nilai rapor siswa ke dalam sistem.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <!-- Manual Option -->
+          <button @click="gradeInputMode = 'manual'" class="group relative bg-white dark:bg-slate-800 p-8 rounded-[2.5rem] border-2 border-slate-100 dark:border-slate-700 hover:border-indigo-500 dark:hover:border-indigo-500 transition-all shadow-xl hover:shadow-indigo-500/10 text-left">
+            <div class="w-16 h-16 bg-indigo-50 dark:bg-indigo-900/30 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+              <svg class="w-8 h-8 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+            </div>
+            <h3 class="text-xl font-black text-slate-800 dark:text-white mb-2">Input Manual</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 font-medium leading-relaxed">Masukkan nilai satu per satu per siswa secara mendetail untuk setiap semester.</p>
+          </button>
+
+          <!-- File Option -->
+          <button @click="gradeInputMode = 'file'" class="group relative bg-white dark:bg-slate-800 p-8 rounded-[2.5rem] border-2 border-slate-100 dark:border-slate-700 hover:border-emerald-500 dark:hover:border-emerald-500 transition-all shadow-xl hover:shadow-emerald-500/10 text-left">
+            <div class="w-16 h-16 bg-emerald-50 dark:bg-emerald-900/30 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+              <svg class="w-8 h-8 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2a2 2 0 00-2-2H5a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+            </div>
+            <h3 class="text-xl font-black text-slate-800 dark:text-white mb-2">Unggah File Rapor</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 font-medium leading-relaxed">Impor data nilai banyak siswa sekaligus menggunakan file (CSV/Excel).</p>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Manual Input Form -->
+    <div v-if="gradeInputMode === 'manual'" class="bg-white/40 dark:bg-slate-900/60 backdrop-blur-3xl p-8 md:p-10 rounded-[3rem] border border-white dark:border-slate-800 shadow-2xl space-y-10">
+      <div class="flex justify-between items-center border-b border-slate-100 dark:border-slate-800 pb-8">
+        <div class="flex items-center gap-4">
+          <button @click="gradeInputMode = null" class="p-3 bg-slate-100 dark:bg-slate-800 text-slate-500 rounded-2xl hover:bg-slate-200 transition-all">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"></path></svg>
+          </button>
+          <div>
+            <h2 class="text-2xl font-black text-slate-900 dark:text-white tracking-tight">Input Manual Nilai Rapor</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400 font-medium mt-1">Lengkapi data identitas dan nilai per semester di bawah ini.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8 bg-slate-50/50 dark:bg-slate-800/50 p-8 rounded-[2.5rem] border border-slate-200/50 dark:border-slate-700/50">
+        <div class="space-y-2">
+          <label class="text-xs font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest block ml-1">Nama Siswa</label>
+          <input type="text" v-model="form.nama_siswa" placeholder="Nama Lengkap" class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-6 py-4 rounded-2xl outline-none focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 font-bold text-slate-700 dark:text-slate-100 transition-all shadow-sm">
+        </div>
+        <div class="space-y-2">
+          <label class="text-xs font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest block ml-1">NISN</label>
+          <input type="text" v-model="form.nisn" placeholder="Nomor Induk Siswa" class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-6 py-4 rounded-2xl outline-none focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 font-bold text-slate-700 dark:text-slate-100 transition-all shadow-sm">
+        </div>
+        <div class="space-y-2">
+          <label class="text-xs font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest block ml-1">Kelas</label>
+          <select v-model="form.kelas" class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-6 py-4 rounded-2xl outline-none focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 font-bold text-slate-700 dark:text-slate-100 transition-all shadow-sm">
+            <option value="" disabled>Pilih Kelas</option>
+            <option v-for="k in listKelas" :key="k" :value="k">{{ k }}</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="space-y-10">
+        <div v-for="s in 5" :key="s" class="bg-white/50 dark:bg-slate-900/40 border border-slate-200/50 dark:border-slate-800 rounded-[2.5rem] p-8 md:p-10 shadow-sm relative overflow-hidden">
+          <div class="absolute top-0 right-0 w-32 h-32 bg-indigo-500/5 rounded-full blur-3xl -mr-16 -mt-16"></div>
+          
+          <h3 class="font-black text-slate-700 dark:text-slate-300 mb-8 uppercase text-sm tracking-[0.2em] flex justify-between items-center border-b border-slate-100 dark:border-slate-800 pb-6 relative z-10">
+            <span>Semester {{ s }}</span>
+            <button @click="addRow(s)" class="text-[10px] font-black text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 transition-all flex items-center gap-2 uppercase tracking-widest bg-indigo-50 dark:bg-indigo-900/30 px-5 py-2.5 rounded-xl border border-indigo-100 dark:border-indigo-900/30 shadow-sm hover:shadow-indigo-500/10">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M12 4v16m8-8H4"></path></svg>
+              Tambah Mapel
+            </button>
+          </h3>
+          
+          <div class="space-y-4 relative z-10">
+            <div v-for="(row, index) in semesters[s]" :key="index" class="flex gap-4 items-center group">
+              <select v-model="row.mapel" class="flex-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-6 py-4 rounded-2xl outline-none focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 text-sm font-bold text-slate-700 dark:text-slate-100 transition-all shadow-sm">
+                <option value="" disabled>Pilih Mata Pelajaran</option>
+                <option v-for="m in listMapel" :key="m" :value="m">{{ m }}</option>
+              </select>
+              <input type="number" v-model="row.nilai" min="0" max="100" placeholder="Nilai" class="w-32 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-6 py-4 rounded-2xl text-center font-bold text-sm outline-none focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 text-slate-700 dark:text-slate-100 transition-all shadow-sm">
+              <button @click="removeRow(s, index)" class="text-slate-300 hover:text-rose-500 p-3 transition-all hover:bg-rose-50 dark:hover:bg-rose-900/20 rounded-xl">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-6">
+        <button @click="submitFullRapor" class="w-full bg-gradient-to-r from-slate-900 to-slate-800 dark:from-indigo-600 dark:to-indigo-500 text-white py-6 rounded-[2rem] font-black text-lg shadow-2xl hover:shadow-indigo-500/20 hover:scale-[1.01] active:scale-[0.99] transition-all uppercase tracking-[0.2em] border border-white/10">
+          Simpan & Kalkulasi Nilai
+        </button>
+      </div>
+    </div>
+
+    <!-- Bulk Upload Section -->
+    <div v-if="gradeInputMode === 'file'" class="bg-white/40 dark:bg-slate-900/60 backdrop-blur-3xl p-12 rounded-[3rem] border border-white dark:border-slate-800 shadow-2xl text-center">
+      <div class="max-w-xl mx-auto space-y-10">
+        <div class="flex items-center justify-between mb-2">
+          <button @click="gradeInputMode = null" class="p-3 bg-slate-100 dark:bg-slate-800 text-slate-500 rounded-2xl hover:bg-slate-200 transition-all">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"></path></svg>
+          </button>
+          <h2 class="text-2xl font-black text-slate-900 dark:text-white tracking-tight">Impor Nilai via CSV</h2>
+          <div class="w-10"></div>
+        </div>
+
+        <div @click="triggerBulkUpload" class="group relative bg-slate-50/50 dark:bg-slate-800/50 border-4 border-dashed border-slate-200 dark:border-slate-700 rounded-[3rem] p-16 cursor-pointer hover:border-emerald-500 dark:hover:border-emerald-500 hover:bg-emerald-50/10 transition-all flex flex-col items-center gap-6">
+          <div class="w-24 h-24 bg-white dark:bg-slate-900 rounded-[2rem] shadow-xl flex items-center justify-center group-hover:scale-110 transition-transform">
+            <svg class="w-12 h-12 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path></svg>
+          </div>
+          <div>
+            <p class="text-xl font-black text-slate-700 dark:text-white">Klik untuk Pilih File</p>
+            <p class="text-sm text-slate-400 font-medium mt-2">Mendukung berbagai format file (Maks: 2MB)</p>
+          </div>
+          <input type="file" ref="bulkFileInput" class="hidden" accept="*" @change="handleBulkUpload">
+        </div>
+
+        <div class="bg-indigo-50 dark:bg-indigo-900/20 p-8 rounded-[2rem] border border-indigo-100 dark:border-indigo-900/30 text-left space-y-4">
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 bg-indigo-600 text-white rounded-lg flex items-center justify-center">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            </div>
+            <p class="text-sm font-black text-indigo-900 dark:text-indigo-100 uppercase tracking-wider">Sistem Import Cerdas Aktif</p>
+          </div>
+          <p class="text-xs text-indigo-700 dark:text-indigo-300 font-medium leading-relaxed">
+            Anda bebas mengunggah file dengan format kolom apapun. Sistem akan secara otomatis mencari data <strong>Nama, NISN, Kelas, dan Nilai</strong> di dalam file Anda untuk keperluan ranking dashboard. Pastikan data tersebut tersedia di dalam file yang Anda unggah.
+          </p>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</template>

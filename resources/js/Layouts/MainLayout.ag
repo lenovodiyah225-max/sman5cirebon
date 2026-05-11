@@ -1,0 +1,305 @@
+<template>
+  <div :class="{ 'dark': isDark }" class="min-h-screen flex font-sans antialiased transition-colors duration-300">
+    <!-- Mobile Sidebar Backdrop -->
+    <div v-if="isMobileMenuOpen" @click="isMobileMenuOpen = false" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[100] lg:hidden"></div>
+
+    <!-- Sidebar Container -->
+    <aside :class="isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'" 
+           class="fixed top-0 left-0 h-full w-[280px] sm:w-80 bg-slate-50 dark:bg-slate-950 border-r border-slate-200 dark:border-slate-800 z-[110] transition-all duration-500 ease-in-out flex flex-col p-6 shadow-2xl lg:shadow-none">
+      
+      <!-- Brand Logo -->
+      <div class="flex items-center gap-4 mb-8 sm:mb-12 px-2 group">
+        <div class="w-16 h-16 rounded-2xl bg-white overflow-hidden flex items-center justify-center shadow-xl border border-slate-200 dark:border-slate-800 transition-transform group-hover:scale-110">
+          <img src="/img/logo.jpeg" alt="SMAN 5 Cirebon Logo" class="w-full h-full object-cover">
+        </div>
+        <div>
+          <h1 class="text-2xl font-black text-slate-800 dark:text-white tracking-tighter">V-STUDENT</h1>
+          <div class="flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <p class="text-[8px] font-bold text-slate-500 dark:text-slate-400 tracking-wider uppercase leading-tight">Portal Akademik<br>SMAN 5 Cirebon</p>
+          </div>
+        </div>
+      </div>
+      
+      <nav class="flex-1 space-y-5 px-1 overflow-y-auto custom-scrollbar">
+        <!-- 1. DASHBOARD -->
+        <a :href="auth.user.role === 'Guru_BK' ? '/guru/dashboard' : '/siswa/dashboard'" 
+           :class="currentPath.includes('dashboard') ? 'bg-gradient-to-r from-indigo-600 to-cyan-500 text-white shadow-lg shadow-indigo-600/20' : 'text-slate-500 dark:text-slate-400 hover:bg-white dark:hover:bg-slate-800 hover:text-indigo-600 border border-slate-200 dark:border-slate-800'"
+           class="flex items-center gap-4 px-4 py-4 rounded-xl transition-all font-bold text-base group">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
+          {{ lang === 'id' ? 'Beranda Utama' : 'Main Dashboard' }}
+        </a>
+
+        <!-- GURU ONLY: INPUT NILAI (Placed after Dashboard) -->
+        <a href="/nilai" v-if="auth.user.role === 'Guru_BK'" 
+           :class="currentPath === '/nilai' ? 'bg-gradient-to-r from-indigo-600 to-cyan-500 text-white shadow-lg shadow-indigo-600/20' : 'text-slate-500 dark:text-slate-400 hover:bg-white dark:hover:bg-slate-800 hover:text-indigo-600 border border-slate-200 dark:border-slate-800'"
+           class="flex items-center gap-4 px-4 py-4 rounded-xl transition-all font-bold text-base group">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+          {{ lang === 'id' ? 'Update Rapor Siswa' : 'Student Grades' }}
+        </a>
+
+        <!-- 2. INFORMASI PTN -->
+        <a href="/ptn" 
+           :class="currentPath.includes('/ptn') ? 'bg-gradient-to-r from-indigo-600 to-cyan-500 text-white shadow-lg shadow-indigo-600/20' : 'text-slate-500 hover:bg-white dark:hover:bg-slate-800 hover:text-indigo-600 border border-slate-200 dark:border-slate-800 shadow-sm'"
+           class="flex items-center gap-4 px-4 py-4 rounded-xl transition-all font-bold text-base">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+          {{ lang === 'id' ? 'Eksplor Kampus' : 'Explore Campus' }}
+        </a>
+
+        <!-- 3. INFORMASI ALUMNI -->
+        <a :href="auth.user.role === 'Siswa' ? '/siswa/alumni' : '/guru/alumni'" 
+           :class="currentPath.includes('alumni') ? 'bg-gradient-to-r from-indigo-600 to-cyan-500 text-white shadow-lg shadow-indigo-600/20' : 'text-slate-500 hover:bg-white dark:hover:bg-slate-800 hover:text-indigo-600 border border-slate-200 dark:border-slate-800 shadow-sm'"
+           class="flex items-center gap-4 px-4 py-4 rounded-xl transition-all font-bold text-base">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+          {{ lang === 'id' ? 'Jejak Alumni' : 'Alumni Tracks' }}
+        </a>
+
+        <!-- 4. AI CONSULTANT (SISWA ONLY) -->
+        <a href="/siswa/konsultasi" v-if="auth.user.role === 'Siswa'" 
+           :class="currentPath === '/siswa/konsultasi' ? 'bg-gradient-to-r from-indigo-600 to-cyan-500 text-white shadow-lg shadow-indigo-600/20' : 'text-slate-500 hover:bg-white dark:hover:bg-slate-800 hover:text-indigo-600 border border-slate-200 dark:border-slate-800 shadow-sm'"
+           class="flex items-center gap-4 px-4 py-4 rounded-xl transition-all font-bold text-base">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path></svg>
+          {{ lang === 'id' ? 'AI Konsultan' : 'AI Consultant' }}
+        </a>
+
+        <!-- 5. PILIHAN PTN / MONITORING -->
+        <a :href="auth.user.role === 'Siswa' ? '/siswa/aspirasi' : '/guru/aspirasi'" 
+           :class="currentPath.includes('aspirasi') ? 'bg-gradient-to-r from-indigo-600 to-cyan-500 text-white shadow-lg shadow-indigo-600/20' : 'text-slate-500 hover:bg-white dark:hover:bg-slate-800 hover:text-indigo-600 border border-slate-200 dark:border-slate-800 shadow-sm'"
+           class="flex items-center gap-4 px-4 py-4 rounded-xl transition-all font-bold text-base">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+          {{ lang === 'id' ? (auth.user.role === 'Siswa' ? 'Target Kampus' : 'Pantau Target Siswa') : (auth.user.role === 'Siswa' ? 'Campus Targets' : 'Student Monitoring') }}
+        </a>
+
+        <!-- 6. SAYA LOLOS PTN / REKAP LULUS -->
+        <a :href="auth.user.role === 'Siswa' ? '/siswa/lolos-ptn' : '/guru/lolos-ptn'" 
+           :class="currentPath.includes('lolos-ptn') ? 'bg-gradient-to-r from-indigo-600 to-cyan-500 text-white shadow-lg shadow-indigo-600/20' : 'text-slate-500 hover:bg-white dark:hover:bg-slate-800 hover:text-indigo-600 border border-slate-200 dark:border-slate-800 shadow-sm'"
+           class="flex items-center gap-4 px-4 py-4 rounded-xl transition-all font-bold text-base">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+          {{ lang === 'id' ? (auth.user.role === 'Siswa' ? 'Informasi Siswa Lulus PTN' : 'Rekap Kelulusan') : (auth.user.role === 'Siswa' ? 'Student Success Info' : 'Graduation Recap') }}
+        </a>
+
+        <!-- 7. KALENDER AKADEMIK -->
+        <a href="/kalender" 
+           :class="currentPath.includes('/kalender') ? 'bg-gradient-to-r from-indigo-600 to-cyan-500 text-white shadow-lg shadow-indigo-600/20' : 'text-slate-500 hover:bg-white dark:hover:bg-slate-800 hover:text-indigo-600 border border-slate-200 dark:border-slate-800 shadow-sm'"
+           class="flex items-center gap-4 px-4 py-4 rounded-xl transition-all font-bold text-base">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+          {{ lang === 'id' ? 'Agenda Akademik' : 'Academic Agenda' }}
+        </a>
+      </nav>
+
+      <!-- Profile Section -->
+      <button @click="openProfileSettings" class="mt-4 p-2 bg-white/50 dark:bg-slate-800/50 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-indigo-400 transition-all text-left group flex items-center justify-between shadow-sm">
+        <div class="flex items-center gap-4">
+          <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-500 to-cyan-500 overflow-hidden flex items-center justify-center border-2 border-white shadow-xl transition-transform group-hover:scale-105">
+             <img v-if="auth.user.avatar" :src="'/storage/' + auth.user.avatar" class="w-full h-full object-cover">
+             <img v-else-if="auth.user.avatar_google" :src="auth.user.avatar_google" class="w-full h-full object-cover">
+             <span v-else class="text-lg font-black text-white">{{ auth.user.name.charAt(0) }}</span>
+          </div>
+          <div class="overflow-hidden flex-1">
+            <p class="text-sm font-black text-slate-800 dark:text-slate-100 truncate">{{ auth.user.name }}</p>
+            <p class="text-[10px] font-bold text-indigo-500 uppercase tracking-[0.2em] leading-none">{{ lang === 'id' ? 'Akun Saya' : 'My Account' }}</p>
+          </div>
+        </div>
+      </button>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 min-h-screen flex flex-col min-w-0 bg-slate-50 dark:bg-slate-950 relative overflow-hidden lg:ml-80">
+      <!-- Background Pattern -->
+      <div class="absolute inset-0 z-0 pointer-events-none">
+        <svg class="absolute inset-0 w-full h-full opacity-[0.05] dark:opacity-[0.1]" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+              <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#6366f1" stroke-width="1"/>
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#grid)" />
+        </svg>
+      </div>
+      
+      <div class="absolute -top-48 -right-48 w-[32rem] h-[32rem] bg-indigo-500/10 rounded-full blur-[120px] pointer-events-none"></div>
+      <div class="absolute -bottom-48 -left-48 w-[32rem] h-[32rem] bg-cyan-500/10 rounded-full blur-[120px] pointer-events-none"></div>
+
+      <!-- Header -->
+      <header class="bg-white/70 dark:bg-slate-900/80 backdrop-blur-2xl h-16 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between px-4 z-10 sticky top-0">
+        <div class="flex items-center gap-2">
+          <!-- Tombol Kembali Pintar -->
+          <a v-if="!currentPath.includes('dashboard')" 
+             :href="auth.user.role === 'Guru_BK' ? '/guru/dashboard' : '/siswa/dashboard'" 
+             class="group flex items-center justify-center w-9 h-9 bg-slate-100 dark:bg-slate-800 text-slate-500 rounded-lg hover:bg-indigo-600 hover:text-white transition-all">
+            <svg class="w-4 h-4 group-hover:-translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"></path></svg>
+          </a>
+
+          <button @click="isMobileMenuOpen = true" class="lg:hidden p-2 bg-white dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700 shadow-sm text-slate-600 dark:text-slate-400">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
+          </button>
+          
+          <div class="flex items-center gap-2 max-w-[150px] md:max-w-none">
+            <div class="w-8 h-8 rounded-lg bg-indigo-50 dark:bg-slate-800 border border-indigo-100 dark:border-slate-700 flex-shrink-0 flex items-center justify-center overflow-hidden shadow-sm">
+               <img v-if="auth.user.avatar" :src="'/storage/' + auth.user.avatar" class="w-full h-full object-cover">
+               <img v-else-if="auth.user.avatar_google" :src="auth.user.avatar_google" class="w-full h-full object-cover">
+               <span v-else class="text-xs font-bold text-indigo-600 dark:text-indigo-400">{{ auth.user.name.charAt(0) }}</span>
+            </div>
+            <div class="hidden sm:block">
+              <h2 class="text-xs font-bold text-indigo-600 dark:text-indigo-300 leading-tight truncate">
+                {{ auth.user.name }}
+              </h2>
+              <p class="text-[8px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest truncate">
+                {{ currentQuote }}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+           <button @click="toggleLanguage" class="w-9 h-9 flex items-center justify-center bg-white dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-800 shadow-sm text-slate-600 dark:text-slate-400 font-bold text-[10px]">
+             {{ lang.toUpperCase() }}
+           </button>
+           <button @click="toggleDarkMode" class="w-9 h-9 flex items-center justify-center bg-white dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-800 shadow-sm text-slate-600 dark:text-slate-400">
+             <svg v-if="!isDark" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+             <svg v-else class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 18v1m9-9h1m-18 0H2m3.364-7.364l.707.707m12.728 12.728l.707.707M6.343 17.657l.707.707M17.657 6.343l.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+           </button>
+           <a href="/logout-manual" class="w-9 h-9 flex items-center justify-center bg-rose-50 dark:bg-rose-900/20 rounded-lg border border-rose-100 dark:border-rose-900/30 text-rose-600 dark:text-rose-400">
+             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
+           </a>
+        </div>
+      </header>
+
+      <!-- Scrollable Viewport -->
+      <div class="flex-1 overflow-y-auto p-6 z-10 relative custom-scrollbar">
+        <slot />
+      </div>
+    </main>
+
+    <!-- Profile & Settings Modal -->
+    <div v-if="showModalProfile" class="fixed inset-0 bg-slate-900/80 backdrop-blur-md flex items-center justify-center z-[200] p-6">
+      <div class="bg-white dark:bg-slate-900 w-full max-w-2xl rounded-[3rem] shadow-2xl overflow-hidden border border-white/10">
+        <div class="p-10">
+          <div class="flex justify-between items-start mb-10">
+            <div>
+              <h2 class="text-3xl font-black text-slate-900 dark:text-white">{{ lang === 'id' ? 'Pengaturan Akun' : 'Account Settings' }}</h2>
+              <p class="text-slate-500 dark:text-slate-400 mt-1 font-medium">{{ lang === 'id' ? 'Kelola profil dan preferensi keamanan Anda.' : 'Manage your profile and security preferences.' }}</p>
+            </div>
+            <button @click="showModalProfile = false" class="p-3 bg-slate-100 dark:bg-slate-800 text-slate-500 rounded-2xl hover:bg-slate-200 transition-all">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
+             <!-- Avatar Upload Section -->
+             <div class="flex flex-col items-center gap-6">
+                <div class="relative group">
+                  <div class="w-32 h-32 rounded-[2.5rem] bg-gradient-to-br from-indigo-500 to-cyan-500 overflow-hidden border-4 border-white dark:border-slate-800 shadow-2xl transition-transform group-hover:scale-105 duration-500">
+                    <img v-if="profileForm.avatar" :src="profileForm.avatar" class="w-full h-full object-cover">
+                    <img v-else-if="auth.user.avatar_google" :src="auth.user.avatar_google" class="w-full h-full object-cover">
+                    <div v-else class="w-full h-full flex items-center justify-center text-4xl font-black text-white">{{ profileForm.name ? profileForm.name.charAt(0) : '?' }}</div>
+                  </div>
+                  <label for="avatar-input" class="absolute -bottom-2 -right-2 bg-indigo-600 text-white p-3 rounded-2xl shadow-xl cursor-pointer hover:bg-indigo-700 transition-all hover:rotate-12">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                  </label>
+                  <input type="file" id="avatar-input" class="hidden" accept="image/*" @change="handleAvatarUpload">
+                </div>
+                <div class="text-center">
+                  <span class="text-[10px] font-black text-indigo-500 uppercase tracking-widest bg-indigo-50 dark:bg-indigo-900/20 px-3 py-1 rounded-full">{{ profileForm.role }}</span>
+                </div>
+             </div>
+
+             <!-- Form Fields Section -->
+             <div class="md:col-span-2 space-y-6">
+                <div class="space-y-2">
+                  <label class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Nama Lengkap</label>
+                  <input type="text" v-model="profileForm.name" class="w-full bg-slate-50 dark:bg-slate-800 border-2 border-transparent focus:border-indigo-500 focus:bg-white px-6 py-4 rounded-2xl outline-none transition-all text-slate-700 dark:text-white font-bold shadow-sm">
+                </div>
+                <div class="space-y-2">
+                  <label class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">{{ profileForm.role === 'Siswa' ? 'NISN' : 'NIP' }}</label>
+                  <input type="text" v-model="profileForm.identifier" class="w-full bg-slate-50 dark:bg-slate-800 border-2 border-transparent focus:border-indigo-500 focus:bg-white px-6 py-4 rounded-2xl outline-none transition-all text-slate-700 dark:text-white font-bold shadow-sm">
+                </div>
+
+                <div class="flex gap-4 pt-4">
+                  <button @click="saveProfile" class="flex-1 bg-slate-900 text-white py-5 rounded-[2rem] font-black text-lg transition-all shadow-xl hover:scale-[1.02] active:scale-95 uppercase tracking-widest">
+                    Simpan Perubahan
+                  </button>
+                </div>
+             </div>
+          </div>
+
+          <!-- Subtle Account Deletion -->
+          <div class="mt-12 pt-8 border-t border-slate-100 dark:border-slate-800">
+             <div class="flex items-center justify-between p-6 bg-slate-50 dark:bg-slate-800/50 rounded-3xl border border-slate-200 dark:border-slate-800">
+                <div>
+                   <h4 class="font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest text-[10px]">Pengaturan Lanjutan</h4>
+                   <p class="text-[10px] text-slate-500 mt-1 font-medium italic">Anda dapat menghapus akun secara permanen jika diperlukan.</p>
+                </div>
+                <button @click="deleteAccount" class="px-6 py-3 bg-white dark:bg-slate-700 text-rose-500 border border-rose-100 dark:border-rose-900/30 rounded-2xl font-black text-[10px] uppercase tracking-widest hover:bg-rose-500 hover:text-white transition-all shadow-sm">
+                   Hapus Akun
+                </button>
+             </div>
+          </div>
+        </div>
+      </div>
+    <!-- Mobile Bottom Navigation (Native App Feel) -->
+    <nav class="lg:hidden fixed bottom-0 left-0 right-0 bg-white/80 dark:bg-slate-900/80 backdrop-blur-2xl border-t border-slate-200 dark:border-slate-800 px-6 py-3 flex justify-between items-center z-[100] pb-safe">
+      <a :href="auth.user.role === 'Guru_BK' ? '/guru/dashboard' : '/siswa/dashboard'" 
+         :class="currentPath.includes('dashboard') ? 'text-indigo-600' : 'text-slate-400'"
+         class="flex flex-col items-center gap-1">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+        <span class="text-[8px] font-black uppercase tracking-widest">Home</span>
+      </a>
+
+      <a href="/ptn" 
+         :class="currentPath.includes('/ptn') ? 'text-indigo-600' : 'text-slate-400'"
+         class="flex flex-col items-center gap-1">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+        <span class="text-[8px] font-black uppercase tracking-widest">Kampus</span>
+      </a>
+
+      <!-- Floating Action Button for Core Feature -->
+      <a :href="auth.user.role === 'Guru_BK' ? '/nilai' : '/siswa/konsultasi'" 
+         class="relative -top-6 w-14 h-14 bg-gradient-to-tr from-indigo-600 to-indigo-500 rounded-2xl flex items-center justify-center text-white shadow-xl shadow-indigo-600/30 border-4 border-slate-50 dark:border-slate-950 transition-transform active:scale-90">
+        <svg v-if="auth.user.role === 'Guru_BK'" class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+        <svg v-else class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path></svg>
+      </a>
+
+      <a :href="auth.user.role === 'Siswa' ? '/siswa/alumni' : '/guru/alumni'" 
+         :class="currentPath.includes('alumni') ? 'text-indigo-600' : 'text-slate-400'"
+         class="flex flex-col items-center gap-1">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+        <span class="text-[8px] font-black uppercase tracking-widest">Alumni</span>
+      </a>
+
+      <button @click="openProfileSettings" 
+              class="flex flex-col items-center gap-1 text-slate-400">
+        <div class="w-6 h-6 rounded-lg overflow-hidden border border-slate-300 dark:border-slate-700">
+          <img v-if="auth.user.avatar" :src="'/storage/' + auth.user.avatar" class="w-full h-full object-cover">
+          <img v-else-if="auth.user.avatar_google" :src="auth.user.avatar_google" class="w-full h-full object-cover">
+          <div v-else class="w-full h-full bg-slate-200 dark:bg-slate-800 flex items-center justify-center text-[8px] font-bold text-slate-500">{{ auth.user.name.charAt(0) }}</div>
+        </div>
+        <span class="text-[8px] font-black uppercase tracking-widest">Profil</span>
+      </button>
+    </nav>
+
+    <!-- Adjust Main Content Padding for Mobile Nav -->
+    <style>
+      @media (max-width: 1023px) {
+        main { padding-bottom: 80px; }
+      }
+    </style>
+  </div>
+</template>
+
+<script>
+export default {
+  data() {
+    return {
+      isMobileMenuOpen: false
+    }
+  }
+}
+</script>
+
+<style>
+.custom-scrollbar::-webkit-scrollbar { width: 5px; }
+.custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+.custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+.dark .custom-scrollbar::-webkit-scrollbar-thumb { background: #334155; }
+</style>

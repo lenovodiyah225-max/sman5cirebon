@@ -1,0 +1,216 @@
+<template layout="MainLayout">
+  <div class="space-y-7 pb-20">
+    <!-- Header Section -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div>
+        <h1 class="text-2xl font-black text-slate-900 dark:text-white tracking-tight">
+          {{ lang === 'id' ? 'Manajemen Kalender' : 'Calendar Management' }}
+        </h1>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 font-medium">
+          {{ lang === 'id' ? 'Kelola agenda, ujian, dan kegiatan akademik sekolah.' : 'Manage school agendas, exams, and academic activities.' }}
+        </p>
+      </div>
+      
+      <button @click="showCalendarModal = true; isEditingCalendar = false; calendarForm = { title: '', description: '', start_date: '', end_date: '', type: 'event', color: '#6366f1', reminder_at: '' }" 
+              class="bg-indigo-600 hover:bg-indigo-700 text-white px-8 py-4 rounded-2xl font-bold transition-all shadow-xl shadow-indigo-600/20 flex items-center justify-center gap-3 group">
+        <svg class="w-5 h-5 group-hover:rotate-90 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M12 4v16m8-8H4"></path></svg>
+        <span>{{ lang === 'id' ? 'Tambah Agenda' : 'Add Agenda' }}</span>
+      </button>
+    </div>
+
+    <!-- Calendar View & Stats -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <!-- Calendar Container -->
+      <div class="lg:col-span-2 space-y-6">
+        <div class="bg-white dark:bg-slate-900 rounded-[2.5rem] p-8 shadow-xl border border-slate-100 dark:border-slate-800">
+           <div class="flex items-center justify-between mb-8">
+             <div class="flex items-center gap-4">
+               <h2 class="text-2xl font-black text-slate-800 dark:text-white">{{ currentMonthName }} {{ currentYear }}</h2>
+               <div class="flex items-center bg-slate-100 dark:bg-slate-800 rounded-xl p-1">
+                 <button @click="prevMonth" class="p-2 hover:bg-white dark:hover:bg-slate-700 rounded-lg transition-all text-slate-600 dark:text-slate-400">
+                   <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                 </button>
+                 <button @click="nextMonth" class="p-2 hover:bg-white dark:hover:bg-slate-700 rounded-lg transition-all text-slate-600 dark:text-slate-400">
+                   <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                 </button>
+               </div>
+             </div>
+             <div class="flex gap-2">
+               <span class="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-slate-400">
+                 <span class="w-2 h-2 rounded-full bg-indigo-500"></span> Event
+               </span>
+               <span class="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-slate-400">
+                 <span class="w-2 h-2 rounded-full bg-rose-500"></span> Exam
+               </span>
+               <span class="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-slate-400">
+                 <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Holiday
+               </span>
+             </div>
+           </div>
+
+           <!-- Calendar Grid -->
+           <div class="grid grid-cols-7 gap-px bg-slate-200 dark:bg-slate-800 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-inner">
+             <div v-for="day in daysOfWeek" :key="day" class="bg-slate-50 dark:bg-slate-900 py-3 text-center text-[10px] font-black text-slate-400 uppercase tracking-widest">
+               {{ day }}
+             </div>
+             
+             <div v-for="(date, idx) in calendarDays" :key="idx" 
+                  :class="[
+                    'min-h-[120px] bg-white dark:bg-slate-900 p-3 transition-all relative group cursor-pointer',
+                    date.isCurrentMonth ? '' : 'bg-slate-50/50 dark:bg-slate-900/50 opacity-40',
+                    date.isToday ? 'ring-2 ring-inset ring-indigo-500 bg-indigo-50/10' : ''
+                  ]"
+                  @click="date.isCurrentMonth && selectCalendarDate(date.fullDate)">
+               <span :class="date.isToday ? 'bg-indigo-600 text-white w-7 h-7 flex items-center justify-center rounded-lg shadow-lg' : 'text-slate-700 dark:text-slate-300'" class="text-sm font-bold">
+                 {{ date.day }}
+               </span>
+               
+               <div class="mt-2 space-y-1">
+                 <div v-for="event in getEventsForDate(date.fullDate)" :key="event.id"
+                      @click.stop="editCalendarEvent(event)"
+                      :style="{ backgroundColor: event.color + '20', color: event.color, borderColor: event.color + '40' }"
+                      class="text-[9px] font-bold px-2 py-1 rounded-md border truncate hover:scale-105 transition-transform">
+                   {{ event.title }}
+                 </div>
+               </div>
+               
+               <button v-if="date.isCurrentMonth" class="absolute bottom-2 right-2 opacity-0 group-hover:opacity-100 p-1.5 bg-indigo-50 dark:bg-slate-800 text-indigo-600 rounded-lg transition-all">
+                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path></svg>
+               </button>
+             </div>
+           </div>
+        </div>
+      </div>
+
+      <!-- Upcoming & Reminders -->
+      <div class="space-y-8">
+        <div class="bg-white dark:bg-slate-900 rounded-[2.5rem] p-8 shadow-xl border border-slate-100 dark:border-slate-800">
+           <h3 class="text-xl font-black text-slate-800 dark:text-white mb-6 flex items-center gap-3">
+             <svg class="w-6 h-6 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+             {{ lang === 'id' ? 'Agenda Terdekat' : 'Upcoming Agenda' }}
+           </h3>
+           
+           <div class="space-y-4">
+             <div v-for="event in upcomingEvents" :key="event.id" class="p-5 rounded-3xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-700 hover:border-indigo-300 transition-all group relative overflow-hidden">
+               <div class="absolute top-0 left-0 w-1.5 h-full" :style="{ backgroundColor: event.color }"></div>
+               <div class="flex justify-between items-start mb-2">
+                 <span :style="{ color: event.color, backgroundColor: event.color + '15' }" class="text-[9px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full">
+                   {{ event.type }}
+                 </span>
+                 <div v-if="event.reminder_at" class="flex items-center gap-1 text-amber-500 animate-pulse">
+                   <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 24 24"><path d="M12 22a2.98 2.98 0 002.818-2H9.182A2.98 2.98 0 0012 22zm7-11V7a7 7 0 00-14 0v4l-2 2v1h18v-1l-2-2z"></path></svg>
+                   <span class="text-[8px] font-black uppercase tracking-tighter">{{ formatTime(event.reminder_at) }}</span>
+                 </div>
+               </div>
+               <h4 class="font-bold text-slate-800 dark:text-white text-sm">{{ event.title }}</h4>
+               <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 font-medium">{{ formatDateRange(event.start_date, event.end_date) }}</p>
+               
+               <div class="mt-4 flex gap-2">
+                 <button @click="editCalendarEvent(event)" class="text-[10px] font-bold text-indigo-500 hover:text-indigo-600 uppercase tracking-widest">{{ lang === 'id' ? 'Edit' : 'Edit' }}</button>
+                 <button @click="deleteCalendarEvent(event.id)" class="text-[10px] font-bold text-rose-500 hover:text-rose-600 uppercase tracking-widest">{{ lang === 'id' ? 'Hapus' : 'Delete' }}</button>
+               </div>
+             </div>
+             
+             <div v-if="upcomingEvents.length === 0" class="text-center py-10">
+               <div class="w-16 h-16 bg-slate-100 dark:bg-slate-800 rounded-full flex items-center justify-center mx-auto mb-4 text-slate-400">
+                 <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+               </div>
+               <p class="text-xs font-bold text-slate-400 uppercase tracking-widest">{{ lang === 'id' ? 'Tidak ada agenda' : 'No agenda found' }}</p>
+             </div>
+           </div>
+        </div>
+
+        <div class="bg-gradient-to-br from-indigo-600 to-cyan-500 rounded-[2.5rem] p-8 text-white shadow-xl shadow-indigo-600/20">
+           <h3 class="text-lg font-black mb-4 flex items-center gap-3">
+             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+             Informasi
+           </h3>
+           <p class="text-sm font-medium text-white/90 leading-relaxed">
+             Agenda yang Anda masukkan akan langsung tampil di kalender siswa. Pastikan deskripsi jelas untuk memudahkan siswa mengikuti kegiatan akademik.
+           </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Add/Edit Modal -->
+    <div v-if="showCalendarModal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-md flex items-center justify-center z-[200] p-6">
+      <div class="bg-white dark:bg-slate-900 w-full max-w-xl rounded-[3rem] shadow-2xl overflow-hidden border border-white/10">
+        <div class="p-10">
+          <div class="flex justify-between items-start mb-8">
+            <div>
+              <h2 class="text-3xl font-black text-slate-900 dark:text-white">{{ isEditingCalendar ? 'Edit Agenda' : 'Tambah Agenda Baru' }}</h2>
+              <p class="text-slate-500 dark:text-slate-400 mt-1 font-medium">Lengkapi detail informasi kegiatan akademik.</p>
+            </div>
+            <button @click="showCalendarModal = false" class="p-3 bg-slate-100 dark:bg-slate-800 text-slate-500 rounded-2xl hover:bg-slate-200 transition-all">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+          </div>
+
+          <form @submit.prevent="saveCalendarEvent" class="space-y-6">
+            <div class="space-y-2">
+              <label class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Judul Agenda</label>
+              <input type="text" v-model="calendarForm.title" required
+                     class="w-full bg-slate-50 dark:bg-slate-800 border-2 border-transparent focus:border-indigo-500 focus:bg-white px-6 py-4 rounded-2xl outline-none transition-all text-slate-700 dark:text-white font-bold shadow-sm">
+            </div>
+
+            <div class="grid grid-cols-2 gap-6">
+              <div class="space-y-2">
+                <label class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Tanggal Mulai</label>
+                <input type="datetime-local" v-model="calendarForm.start_date" required
+                       class="w-full bg-slate-50 dark:bg-slate-800 border-2 border-transparent focus:border-indigo-500 focus:bg-white px-6 py-4 rounded-2xl outline-none transition-all text-slate-700 dark:text-white font-bold shadow-sm">
+              </div>
+              <div class="space-y-2">
+                <label class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Tanggal Selesai (Opsional)</label>
+                <input type="datetime-local" v-model="calendarForm.end_date"
+                       class="w-full bg-slate-50 dark:bg-slate-800 border-2 border-transparent focus:border-indigo-500 focus:bg-white px-6 py-4 rounded-2xl outline-none transition-all text-slate-700 dark:text-white font-bold shadow-sm">
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-6">
+              <div class="space-y-2">
+                <label class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Jenis Agenda</label>
+                <select v-model="calendarForm.type" required
+                        class="w-full bg-slate-50 dark:bg-slate-800 border-2 border-transparent focus:border-indigo-500 focus:bg-white px-6 py-4 rounded-2xl outline-none transition-all text-slate-700 dark:text-white font-bold shadow-sm appearance-none">
+                  <option value="event">Event / Kegiatan</option>
+                  <option value="exam">Ujian / Test</option>
+                  <option value="holiday">Libur Sekolah</option>
+                  <option value="important">Penting / Deadline</option>
+                </select>
+              </div>
+              <div class="space-y-2">
+                <label class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Label Warna</label>
+                <div class="flex gap-3 px-4 py-4 bg-slate-50 dark:bg-slate-800 rounded-2xl border-2 border-transparent shadow-sm">
+                   <button v-for="c in calendarColors" :key="c" type="button" @click="calendarForm.color = c"
+                           :class="calendarForm.color === c ? 'ring-4 ring-white dark:ring-slate-700 scale-110 shadow-lg' : 'opacity-60'"
+                           :style="{ backgroundColor: c }" class="w-8 h-8 rounded-full transition-all cursor-pointer"></button>
+                </div>
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <label class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-1 flex items-center gap-2">
+                <svg class="w-4 h-4 text-amber-500" fill="currentColor" viewBox="0 0 24 24"><path d="M12 22a2.98 2.98 0 002.818-2H9.182A2.98 2.98 0 0012 22zm7-11V7a7 7 0 00-14 0v4l-2 2v1h18v-1l-2-2z"></path></svg>
+                Set Alarm / Pengingat (Opsional)
+              </label>
+              <input type="datetime-local" v-model="calendarForm.reminder_at"
+                     class="w-full bg-slate-50 dark:bg-slate-800 border-2 border-transparent focus:border-indigo-500 focus:bg-white px-6 py-4 rounded-2xl outline-none transition-all text-slate-700 dark:text-white font-bold shadow-sm">
+            </div>
+
+            <div class="space-y-2">
+              <label class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Keterangan / Deskripsi</label>
+              <textarea v-model="calendarForm.description" rows="3"
+                        class="w-full bg-slate-50 dark:bg-slate-800 border-2 border-transparent focus:border-indigo-500 focus:bg-white px-6 py-4 rounded-2xl outline-none transition-all text-slate-700 dark:text-white font-bold shadow-sm"></textarea>
+            </div>
+
+            <div class="pt-6">
+               <button type="submit" 
+                       class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-5 rounded-[2rem] font-black text-lg transition-all shadow-xl shadow-indigo-600/30 uppercase tracking-widest">
+                 {{ isEditingCalendar ? 'Simpan Perubahan' : 'Terbitkan Agenda' }}
+               </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>

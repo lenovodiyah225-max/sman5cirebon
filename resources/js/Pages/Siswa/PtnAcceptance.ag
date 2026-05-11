@@ -1,0 +1,77 @@
+<template layout="MainLayout">
+  <div class="max-w-4xl mx-auto">
+    <div class="bg-white/40 dark:bg-slate-900/40 backdrop-blur-3xl p-7 rounded-3xl shadow-[0_30px_60px_rgba(99,102,241,0.05)] border border-white dark:border-slate-800 mb-8">
+      <div class="flex flex-col gap-3 mb-6">
+        <div class="inline-flex items-center gap-2.5 bg-gradient-to-r from-indigo-600 to-cyan-500 px-7 py-2.5 rounded-full shadow-lg shadow-indigo-600/20 w-fit">
+          <span class="w-2 h-2 bg-white rounded-full animate-pulse"></span>
+          <h2 class="text-xs font-bold text-white uppercase tracking-[0.2em]">{{ lang === 'id' ? 'Konfirmasi Kelulusan PTN' : 'PTN Acceptance Confirmation' }}</h2>
+        </div>
+        <p class="text-[8px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-[0.1em] ml-4">{{ lang === 'id' ? 'Laporkan keberhasilan Anda menembus perguruan tinggi impian' : 'Report your success in reaching your dream university' }}</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <!-- Form Section -->
+        <div class="space-y-6">
+          <div>
+            <label class="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest block mb-2 ml-1">Nama Lengkap</label>
+            <input type="text" v-model="formLolos.nama_siswa" class="w-full bg-white/50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 px-5 py-4 rounded-2xl font-bold text-slate-700 dark:text-slate-100 outline-none focus:ring-2 focus:ring-indigo-500/50 transition-all">
+          </div>
+
+          <div>
+            <label class="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest block mb-2 ml-1">NISN</label>
+            <input type="text" v-model="formLolos.nisn" class="w-full bg-white/50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 px-5 py-4 rounded-2xl font-bold text-slate-700 dark:text-slate-100 outline-none focus:ring-2 focus:ring-indigo-500/50 transition-all">
+          </div>
+
+          <div>
+            <label class="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest block mb-2 ml-1">Kelas</label>
+            <select v-model="formLolos.kelas" class="w-full bg-white/50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 px-5 py-4 rounded-2xl font-bold text-slate-700 dark:text-slate-100 outline-none focus:ring-2 focus:ring-indigo-500/50 transition-all">
+              <option value="">Pilih Kelas</option>
+              <option v-for="k in listKelas" :key="k" :value="k">{{ k }}</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest block mb-2 ml-1">Universitas / Politeknik</label>
+            <input type="text" v-model="formLolos.universitas" placeholder="Contoh: Universitas Indonesia" class="w-full bg-white/50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 px-5 py-4 rounded-2xl font-bold text-slate-700 dark:text-slate-100 outline-none focus:ring-2 focus:ring-indigo-500/50 transition-all">
+          </div>
+
+          <div>
+            <label class="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest block mb-2 ml-1">Program Studi / Jurusan</label>
+            <input type="text" v-model="formLolos.prodi" placeholder="Contoh: Teknik Informatika" class="w-full bg-white/50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 px-5 py-4 rounded-2xl font-bold text-slate-700 dark:text-slate-100 outline-none focus:ring-2 focus:ring-indigo-500/50 transition-all">
+          </div>
+        </div>
+
+        <!-- Upload Section -->
+        <div class="flex flex-col">
+          <label class="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest block mb-2 ml-1">Bukti Kelulusan (Screenshot/PDF)</label>
+          <div @click="$refs.fileInput.click()" class="flex-1 min-h-[300px] border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-[2rem] flex flex-col items-center justify-center gap-4 hover:border-indigo-500 dark:hover:border-indigo-500 hover:bg-indigo-50/50 dark:hover:bg-indigo-900/10 transition-all cursor-pointer group relative overflow-hidden">
+            <input type="file" ref="fileInput" @change="handleFile" class="hidden" accept="image/*,application/pdf">
+            
+            <div v-if="!previewUrl && !acceptance?.bukti_lulus" class="text-center p-6">
+              <svg class="w-12 h-12 text-slate-300 dark:text-slate-600 mx-auto mb-4 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+              <p class="text-sm font-bold text-slate-500 dark:text-slate-400">Klik untuk upload bukti</p>
+              <p class="text-[9px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mt-2">Format: JPG, JPEG, PNG, atau PDF (Max 2MB)</p>
+            </div>
+
+            <div v-else class="w-full h-full">
+               <img v-if="previewUrl" :src="previewUrl" class="w-full h-full object-contain p-4">
+               <div v-else-if="acceptance?.bukti_lulus && acceptance.bukti_lulus.endsWith('.pdf')" class="flex flex-col items-center justify-center h-full gap-2">
+                  <svg class="w-16 h-16 text-rose-500" fill="currentColor" viewBox="0 0 20 20"><path d="M9 2a2 2 0 00-2 2v8a2 2 0 002 2h6a2 2 0 002-2V6.414A2 2 0 0016.414 5L14 2.586A2 2 0 0012.586 2H9z"></path><path d="M3 8a2 2 0 012-2v10h8a2 2 0 01-2 2H5a2 2 0 01-2-2V8z"></path></svg>
+                  <p class="text-xs font-bold text-slate-600">Dokumen PDF Terunggah</p>
+               </div>
+               <div v-else :src="'/storage/' + acceptance.bukti_lulus" class="w-full h-full object-contain p-4"></div>
+               <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                  <span class="text-white font-bold text-xs uppercase tracking-widest bg-indigo-600 px-4 py-2 rounded-lg">Ganti File</span>
+               </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button @click="submitLolos" class="w-full mt-6 bg-slate-800 dark:bg-indigo-600 text-white py-3.5 rounded-xl font-bold text-xs uppercase tracking-[0.1em] shadow-xl hover:shadow-indigo-500/20 hover:scale-[1.01] active:scale-[0.98] transition-all flex items-center justify-center gap-2">
+        <span>{{ lang === 'id' ? 'Simpan Laporan Kelulusan' : 'Save Acceptance Report' }}</span>
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+      </button>
+    </div>
+  </div>
+</template>

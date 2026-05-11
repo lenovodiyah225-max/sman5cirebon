@@ -1,0 +1,31 @@
+<template layout="MainLayout">
+  <div class="grid grid-cols-2 gap-6 mb-8">
+    <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+      <p class="text-xs font-bold text-slate-500 uppercase tracking-widest mb-2">Rata-rata Keseluruhan</p>
+      <h2 class="text-3xl font-bold text-slate-700">{{ summary.rata_rata_keseluruhan }}</h2>
+    </div>
+    <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+      <p class="text-xs font-bold text-slate-500 uppercase tracking-widest mb-2">PTN Tujuan (SNBP)</p>
+      <h2 class="text-xl font-bold text-slate-700">{{ snbp.ptn_1 || '-' }}</h2>
+    </div>
+  </div>
+  
+  <div class="bg-white p-8 rounded-xl shadow-sm border border-slate-200">
+    <h3 class="font-bold text-slate-700 uppercase tracking-wide mb-6 border-b pb-4">Input Data Akademik PTN (SNBP)</h3>
+    <div class="flex gap-4">
+      <div class="flex-1">
+        <label class="text-xs font-bold text-slate-500 uppercase tracking-widest block mb-2">Nama Kampus Tujuan</label>
+        <input type="text" v-model="form.ptn_1" placeholder="Contoh: Universitas Indonesia" class="w-full border border-slate-300 px-4 py-3 rounded-lg outline-none focus:border-slate-500 focus:ring-1 focus:ring-slate-500 text-sm font-semibold transition-all">
+      </div>
+      <div class="flex-1">
+        <label class="text-xs font-bold text-slate-500 uppercase tracking-widest block mb-2">Program Studi</label>
+        <input type="text" v-model="form.prodi_1" placeholder="Contoh: Sistem Informasi" class="w-full border border-slate-300 px-4 py-3 rounded-lg outline-none focus:border-slate-500 focus:ring-1 focus:ring-slate-500 text-sm font-semibold transition-all">
+      </div>
+      <div class="flex items-end">
+        <button @click="submitSnbp" class="bg-slate-900 hover:bg-slate-800 text-white px-8 py-3 rounded-lg font-bold text-sm shadow-md transition-colors uppercase tracking-wider h-[46px]">
+          Simpan Data
+        </button>
+      </div>
+    </div>
+  </div>
+</template>

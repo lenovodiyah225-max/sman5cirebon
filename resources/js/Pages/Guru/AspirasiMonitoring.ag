@@ -1,0 +1,87 @@
+<template layout="MainLayout">
+  <div class="max-w-7xl mx-auto space-y-6">
+
+    <div class="bg-white/40 dark:bg-slate-900/40 backdrop-blur-3xl p-6 rounded-3xl shadow-[0_30px_60px_rgba(99,102,241,0.05)] border border-white dark:border-slate-800 mb-8">
+    
+    <div class="flex justify-between items-center mb-6 border-b border-slate-100 dark:border-slate-800 pb-6">
+      <div class="flex flex-col gap-2">
+        <div class="inline-flex items-center gap-2.5 bg-gradient-to-r from-indigo-600 to-cyan-500 px-6 py-2 rounded-full shadow-lg shadow-indigo-600/20 w-fit">
+          <span class="w-2 h-2 bg-white rounded-full animate-pulse"></span>
+          <h2 class="text-xs font-bold text-white uppercase tracking-[0.2em]">{{ lang === 'id' ? 'Monitoring PTN' : 'PTN Monitoring' }}</h2>
+        </div>
+        <p class="text-[8px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-[0.1em] ml-4">{{ lang === 'id' ? 'Kumpulan data aspirasi kampus dan prodi siswa' : 'Student campus and major aspiration data re-cap' }}</p>
+      </div>
+      <div class="bg-gradient-to-br from-indigo-600 to-cyan-500 text-white px-8 py-4 rounded-[2rem] flex flex-col justify-center items-end shadow-xl shadow-indigo-600/20 border border-white/20 transition-transform hover:scale-105 cursor-pointer">
+        <p class="text-[9px] font-bold uppercase tracking-[0.2em] text-indigo-100/80">Total Aspirasi</p>
+        <p class="text-2xl font-bold mt-0.5">{{ snbpList.length }} <span class="text-xs font-bold opacity-60">Siswa</span></p>
+      </div>
+    </div>
+
+    <div class="mb-10 flex gap-4">
+      <div class="relative flex-1 group">
+        <span class="absolute inset-y-0 left-0 pl-6 flex items-center text-slate-400 group-focus-within:text-indigo-500 transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+        </span>
+        <input type="text" v-model="searchQuery" placeholder="Cari nama siswa atau kampus..." class="w-full bg-white/50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 pl-14 pr-6 py-4 rounded-2xl text-sm font-bold text-slate-700 dark:text-slate-100 outline-none focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 transition-all shadow-sm placeholder:text-slate-400 dark:placeholder:text-slate-600">
+      </div>
+    </div>
+
+    <div class="overflow-hidden rounded-[2rem] border border-slate-100 dark:border-slate-800 shadow-sm bg-white/20 dark:bg-slate-900/30 relative">
+      <table class="w-full text-left border-collapse bg-transparent relative z-10">
+        <thead>
+          <tr class="bg-slate-50/50 dark:bg-slate-800/50 border-b border-slate-100 dark:border-slate-800 text-slate-500 dark:text-slate-400">
+            <th class="p-6 text-[10px] font-bold uppercase tracking-[0.2em]">Identitas Siswa</th>
+            <th class="p-6 text-[10px] font-bold uppercase tracking-[0.2em]">Pilihan Utama (1)</th>
+            <th class="p-6 text-[10px] font-bold uppercase tracking-[0.2em]">Pilihan Cadangan (2)</th>
+            <th class="p-6 text-[10px] font-bold uppercase tracking-[0.2em] text-center w-40">Status</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+          <tr v-for="(item, index) in filteredSnbp" :key="index" class="hover:bg-white/40 dark:hover:bg-slate-800/40 transition-all duration-500 group">
+            <td class="p-6 align-middle">
+              <div class="flex items-center gap-4">
+                <div class="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-slate-800 border border-indigo-100 dark:border-slate-700 flex items-center justify-center font-bold text-indigo-600 dark:text-indigo-400 text-lg shadow-sm">
+                  {{ item.user.name.charAt(0) }}
+                </div>
+                <div>
+                  <div class="font-bold text-slate-700 dark:text-slate-100 text-base mb-1 capitalize">{{ item.user.name }}</div>
+                  <div class="text-[9px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest">NISN: {{ item.user.nisn_nip }}</div>
+                </div>
+              </div>
+            </td>
+            <td class="p-6 align-middle">
+               <div class="bg-white/50 dark:bg-slate-900/50 border border-slate-100 dark:border-slate-800 p-4 rounded-2xl shadow-sm group-hover:border-indigo-300 dark:group-hover:border-indigo-600 transition-all">
+                  <p class="text-[9px] font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-widest mb-1.5 flex items-center gap-2">
+                    <span class="w-1.5 h-1.5 bg-indigo-500 rounded-full"></span>
+                    Kampus & Prodi
+                  </p>
+                  <p class="font-bold text-slate-700 dark:text-slate-100 text-sm mb-1 uppercase tracking-tight">{{ item.ptn_1 }}</p>
+                  <p class="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-widest">{{ item.prodi_1 }}</p>
+               </div>
+            </td>
+            <td class="p-6 align-middle">
+               <div v-if="item.ptn_2" class="bg-white/50 dark:bg-slate-900/50 border border-slate-100 dark:border-slate-800 p-4 rounded-2xl shadow-sm group-hover:border-slate-300 transition-all">
+                  <p class="text-[9px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-1.5">Kampus & Prodi</p>
+                  <p class="font-bold text-slate-600 dark:text-slate-300 text-sm mb-1 uppercase tracking-tight">{{ item.ptn_2 }}</p>
+                  <p class="text-[10px] text-slate-400 dark:text-slate-500 font-bold uppercase tracking-widest">{{ item.prodi_2 }}</p>
+               </div>
+               <div v-else class="text-[10px] text-slate-300 dark:text-slate-700 font-bold uppercase tracking-[0.2em] text-center py-6 border border-dashed border-slate-200 dark:border-slate-800 rounded-2xl">
+                 Tidak Mengisi
+               </div>
+            </td>
+            <td class="p-6 text-center align-middle">
+               <span class="text-[9px] bg-emerald-500 text-white font-bold px-4 py-2 rounded-full shadow-lg shadow-emerald-500/20 uppercase tracking-widest border border-white/20">
+                 {{ item.status }}
+               </span>
+            </td>
+          </tr>
+          <tr v-if="filteredSnbp.length === 0">
+            <td colspan="4" class="p-20 text-center text-slate-400 dark:text-slate-700 font-bold uppercase tracking-[0.2em]">
+              Belum ada data aspirasi siswa yang masuk.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</template>

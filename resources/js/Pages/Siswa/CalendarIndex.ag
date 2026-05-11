@@ -1,0 +1,155 @@
+<template layout="MainLayout">
+  <div class="space-y-7 pb-20">
+    <!-- Header Section -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div>
+        <h1 class="text-2xl font-black text-slate-900 dark:text-white tracking-tight">
+          {{ lang === 'id' ? 'Kalender Akademik' : 'Academic Calendar' }}
+        </h1>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 font-medium">
+          {{ lang === 'id' ? 'Pantau agenda, jadwal ujian, dan libur sekolah.' : 'Monitor agendas, exam schedules, and school holidays.' }}
+        </p>
+      </div>
+    </div>
+
+    <!-- Calendar View & Stats -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <!-- Calendar Container -->
+      <div class="lg:col-span-2 space-y-6">
+        <div class="bg-white dark:bg-slate-900 rounded-[2.5rem] p-8 shadow-xl border border-slate-100 dark:border-slate-800">
+           <div class="flex items-center justify-between mb-8">
+             <div class="flex items-center gap-4">
+               <h2 class="text-2xl font-black text-slate-800 dark:text-white">{{ currentMonthName }} {{ currentYear }}</h2>
+               <div class="flex items-center bg-slate-100 dark:bg-slate-800 rounded-xl p-1">
+                 <button @click="prevMonth" class="p-2 hover:bg-white dark:hover:bg-slate-700 rounded-lg transition-all text-slate-600 dark:text-slate-400">
+                   <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                 </button>
+                 <button @click="nextMonth" class="p-2 hover:bg-white dark:hover:bg-slate-700 rounded-lg transition-all text-slate-600 dark:text-slate-400">
+                   <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                 </button>
+               </div>
+             </div>
+             <div class="flex gap-2">
+               <span class="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-slate-400">
+                 <span class="w-2 h-2 rounded-full bg-indigo-500"></span> Event
+               </span>
+               <span class="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-slate-400">
+                 <span class="w-2 h-2 rounded-full bg-rose-500"></span> Exam
+               </span>
+               <span class="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-slate-400">
+                 <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Holiday
+               </span>
+             </div>
+           </div>
+
+           <!-- Calendar Grid -->
+           <div class="grid grid-cols-7 gap-px bg-slate-200 dark:bg-slate-800 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-inner">
+             <div v-for="day in daysOfWeek" :key="day" class="bg-slate-50 dark:bg-slate-900 py-3 text-center text-[10px] font-black text-slate-400 uppercase tracking-widest">
+               {{ day }}
+             </div>
+             
+             <div v-for="(date, idx) in calendarDays" :key="idx" 
+                  :class="[
+                    'min-h-[120px] bg-white dark:bg-slate-900 p-3 transition-all relative group',
+                    date.isCurrentMonth ? '' : 'bg-slate-50/50 dark:bg-slate-900/50 opacity-40',
+                    date.isToday ? 'ring-2 ring-inset ring-indigo-500 bg-indigo-50/10' : ''
+                  ]">
+               <span :class="date.isToday ? 'bg-indigo-600 text-white w-7 h-7 flex items-center justify-center rounded-lg shadow-lg' : 'text-slate-700 dark:text-slate-300'" class="text-sm font-bold">
+                 {{ date.day }}
+               </span>
+               
+               <div class="mt-2 space-y-1">
+                 <div v-for="event in getEventsForDate(date.fullDate)" :key="event.id"
+                      @click="showEventDetail(event)"
+                      :style="{ backgroundColor: event.color + '20', color: event.color, borderColor: event.color + '40' }"
+                      class="text-[9px] font-bold px-2 py-1 rounded-md border truncate hover:scale-105 transition-transform cursor-pointer">
+                   {{ event.title }}
+                 </div>
+               </div>
+             </div>
+           </div>
+        </div>
+      </div>
+
+      <!-- Upcoming & Info -->
+      <div class="space-y-8">
+        <div class="bg-white dark:bg-slate-900 rounded-[2.5rem] p-8 shadow-xl border border-slate-100 dark:border-slate-800">
+           <h3 class="text-xl font-black text-slate-800 dark:text-white mb-6 flex items-center gap-3">
+             <svg class="w-6 h-6 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+             {{ lang === 'id' ? 'Agenda Terdekat' : 'Upcoming Agenda' }}
+           </h3>
+           
+           <div class="space-y-4">
+             <div v-for="event in upcomingEvents" :key="event.id" @click="showEventDetail(event)" class="p-5 rounded-3xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-700 hover:border-indigo-300 transition-all group relative overflow-hidden cursor-pointer">
+               <div class="absolute top-0 left-0 w-1.5 h-full" :style="{ backgroundColor: event.color }"></div>
+               <div class="flex justify-between items-start mb-2">
+                 <span :style="{ color: event.color, backgroundColor: event.color + '15' }" class="text-[9px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full">
+                   {{ event.type }}
+                 </span>
+                 <div v-if="event.reminder_at" class="flex items-center gap-1 text-amber-500">
+                   <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 24 24"><path d="M12 22a2.98 2.98 0 002.818-2H9.182A2.98 2.98 0 0012 22zm7-11V7a7 7 0 00-14 0v4l-2 2v1h18v-1l-2-2z"></path></svg>
+                 </div>
+               </div>
+               <h4 class="font-bold text-slate-800 dark:text-white text-sm">{{ event.title }}</h4>
+               <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 font-medium">{{ formatDateRange(event.start_date, event.end_date) }}</p>
+             </div>
+             
+             <div v-if="upcomingEvents.length === 0" class="text-center py-10">
+               <div class="w-16 h-16 bg-slate-100 dark:bg-slate-800 rounded-full flex items-center justify-center mx-auto mb-4 text-slate-400">
+                 <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+               </div>
+               <p class="text-xs font-bold text-slate-400 uppercase tracking-widest">{{ lang === 'id' ? 'Tidak ada agenda' : 'No agenda found' }}</p>
+             </div>
+           </div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-[2.5rem] p-8 shadow-xl border border-slate-100 dark:border-slate-800">
+           <h3 class="text-lg font-black text-slate-800 dark:text-white mb-4">Tips Belajar</h3>
+           <p class="text-sm text-slate-500 dark:text-slate-400 leading-relaxed font-medium">
+             Gunakan kalender ini untuk merencanakan waktu belajarmu. Agenda yang berwarna <span class="text-rose-500 font-bold">merah</span> biasanya adalah jadwal ujian penting!
+           </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Detail Modal -->
+    <div v-if="selectedCalendarEvent" class="fixed inset-0 bg-slate-900/80 backdrop-blur-md flex items-center justify-center z-[200] p-6">
+      <div class="bg-white dark:bg-slate-900 w-full max-w-lg rounded-[3rem] shadow-2xl overflow-hidden border border-white/10">
+        <div class="p-10">
+          <div class="flex justify-between items-start mb-8">
+            <span :style="{ color: selectedCalendarEvent.color, backgroundColor: selectedCalendarEvent.color + '15' }" class="text-[10px] font-black uppercase tracking-widest px-4 py-1.5 rounded-full">
+               {{ selectedCalendarEvent.type }}
+            </span>
+            <button @click="selectedCalendarEvent = null" class="p-3 bg-slate-100 dark:bg-slate-800 text-slate-500 rounded-2xl hover:bg-slate-200 transition-all">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+          </div>
+
+          <h2 class="text-3xl font-black text-slate-900 dark:text-white mb-2">{{ selectedCalendarEvent.title }}</h2>
+          <div class="flex items-center gap-2 text-indigo-500 font-bold text-sm mb-6">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+            {{ formatDateRange(selectedCalendarEvent.start_date, selectedCalendarEvent.end_date) }}
+          </div>
+
+          <div v-if="selectedCalendarEvent.description" class="p-6 bg-slate-50 dark:bg-slate-800 rounded-3xl border border-slate-100 dark:border-slate-700">
+            <p class="text-slate-600 dark:text-slate-300 font-medium leading-relaxed">
+              {{ selectedCalendarEvent.description }}
+            </p>
+          </div>
+          
+          <div v-if="selectedCalendarEvent.reminder_at" class="mt-6 flex items-center gap-3 p-4 bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-400 rounded-2xl border border-amber-100 dark:border-amber-900/30">
+            <svg class="w-5 h-5 animate-bounce" fill="currentColor" viewBox="0 0 24 24"><path d="M12 22a2.98 2.98 0 002.818-2H9.182A2.98 2.98 0 0012 22zm7-11V7a7 7 0 00-14 0v4l-2 2v1h18v-1l-2-2z"></path></svg>
+            <span class="text-xs font-black uppercase tracking-widest">Pengingat Aktif: {{ formatTime(selectedCalendarEvent.reminder_at) }}</span>
+          </div>
+
+          <div class="pt-10">
+             <button @click="selectedCalendarEvent = null" 
+                     class="w-full bg-slate-900 text-white py-5 rounded-[2rem] font-black text-lg transition-all shadow-xl uppercase tracking-widest">
+               Tutup
+             </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>

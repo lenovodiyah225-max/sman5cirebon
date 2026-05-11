@@ -1,0 +1,157 @@
+<template layout="MainLayout">
+  <div class="max-w-7xl mx-auto bg-white/40 dark:bg-slate-900/40 backdrop-blur-3xl p-4 sm:p-10 rounded-[2rem] sm:rounded-[3rem] shadow-[0_30px_60px_rgba(99,102,241,0.05)] border border-white dark:border-slate-800 mb-8">
+    
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 border-b border-slate-100 dark:border-slate-800 pb-8 gap-6">
+      <div class="flex flex-col gap-3">
+        <div class="inline-flex items-center gap-3 bg-gradient-to-r from-indigo-600 to-cyan-500 px-6 sm:px-8 py-3 rounded-full shadow-lg shadow-indigo-600/20 w-fit">
+          <span class="w-2.5 h-2.5 bg-white rounded-full animate-pulse"></span>
+          <h2 class="text-xs sm:text-sm font-bold text-white uppercase tracking-[0.2em]">{{ lang === 'id' ? 'Papan Peringkat' : 'Leaderboard' }}</h2>
+        </div>
+        <p class="text-[10px] sm:text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-[0.1em] ml-2 sm:ml-4">{{ lang === 'id' ? 'Ranking akademik tingkat sekolah' : 'School-wide academic ranking' }}</p>
+      </div>
+      <div class="flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
+        <a href="/export-ranking" class="bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 px-6 py-3 rounded-2xl flex flex-row sm:flex-col justify-center items-center gap-3 sm:gap-1 shadow-xl shadow-indigo-600/5 border border-indigo-100 dark:border-slate-700 transition-all hover:scale-105 hover:bg-indigo-50 dark:hover:bg-slate-700 cursor-pointer group">
+          <svg class="w-5 h-5 mb-0 sm:mb-1 group-hover:animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+          <p class="text-[10px] font-bold uppercase tracking-[0.1em]">Unduh Ranking</p>
+        </a>
+        <div class="bg-gradient-to-br from-indigo-600 to-cyan-500 text-white px-6 sm:px-8 py-4 rounded-2xl flex flex-col justify-center items-end shadow-xl shadow-indigo-600/20 border border-white/20 transition-transform hover:scale-105 cursor-pointer flex-1 sm:flex-none">
+          <p class="text-[10px] font-bold uppercase tracking-[0.1em] text-indigo-100/80">Total Siswa</p>
+          <p class="text-xl sm:text-2xl font-bold mt-0.5">{{ records.length }} <span class="text-xs font-bold opacity-60">Siswa</span></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="overflow-x-auto rounded-[2rem] border border-slate-100 dark:border-slate-800 shadow-sm bg-white/20 dark:bg-slate-900/30 relative">
+      <table class="w-full text-left border-collapse bg-transparent relative z-10 min-w-[700px] sm:min-w-0">
+        <thead>
+          <tr class="bg-slate-50/50 dark:bg-slate-800/50 border-b border-slate-100 dark:border-slate-800 text-slate-500 dark:text-slate-400">
+            <th class="p-4 sm:p-6 text-[10px] sm:text-xs font-bold uppercase tracking-[0.1em] text-center w-20 sm:w-24">Rank</th>
+            <th class="p-4 sm:p-6 text-[10px] sm:text-xs font-bold uppercase tracking-[0.1em]">Informasi Siswa</th>
+            <th class="p-4 sm:p-6 text-[10px] sm:text-xs font-bold uppercase tracking-[0.1em] text-center w-28 sm:w-32">Rata-rata</th>
+            <th class="p-4 sm:p-6 text-[10px] sm:text-xs font-bold uppercase tracking-[0.1em] text-center w-48 sm:w-64">Opsi Kelola</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+          <tr v-for="(item, index) in records" :key="index" class="hover:bg-white/40 dark:hover:bg-slate-800/40 transition-all duration-500 group">
+            <td class="p-4 sm:p-6 text-center align-middle">
+              <span v-if="index === 0" class="text-xl bg-amber-100/80 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center rounded-2xl mx-auto font-bold shadow-sm">1</span>
+              <span v-else-if="index === 1" class="text-xl bg-slate-100/80 dark:bg-slate-700/30 text-slate-500 dark:text-slate-300 w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center rounded-2xl mx-auto font-bold shadow-sm">2</span>
+              <span v-else-if="index === 2" class="text-xl bg-orange-100/80 dark:bg-orange-900/30 text-orange-600 dark:text-orange-400 w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center rounded-2xl mx-auto font-bold shadow-sm">3</span>
+              <span v-else class="font-bold text-slate-400 dark:text-slate-600 text-sm sm:text-base tracking-widest">{{ index + 1 }}</span>
+            </td>
+            <td class="p-4 sm:p-6 align-middle">
+              <div class="font-bold text-slate-700 dark:text-slate-100 text-sm sm:text-base mb-2">{{ item.nama_siswa }}</div>
+              <div class="flex flex-wrap gap-2">
+                <span class="text-[8px] sm:text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest border border-slate-100 dark:border-slate-800 px-2 sm:px-3 py-1 rounded-full whitespace-nowrap">NISN: {{ item.nisn }}</span>
+                <span class="text-[8px] sm:text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest border border-slate-100 dark:border-slate-800 px-2 sm:px-3 py-1 rounded-full">{{ item.kelas }}</span>
+              </div>
+            </td>
+            <td class="p-4 sm:p-6 text-center align-middle">
+              <div class="inline-block bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-100 font-bold px-3 sm:px-4 py-1.5 rounded-xl text-sm sm:text-base border border-slate-100 dark:border-slate-800 shadow-sm">
+                {{ item.rata_rata }}
+              </div>
+            </td>
+            <td class="p-4 sm:p-6 align-middle">
+              <div class="flex gap-2 justify-center opacity-100 sm:opacity-0 group-hover:opacity-100 transition-all transform sm:translate-x-2 group-hover:translate-x-0">
+                <button @click="showDetail(item.nisn)" class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 px-3 py-2 rounded-xl hover:bg-indigo-600 hover:text-white hover:border-indigo-600 transition-all font-bold text-[8px] sm:text-[10px] uppercase tracking-widest shadow-sm">Detail</button>
+                <button @click="prepareEdit(item)" class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 px-3 py-2 rounded-xl hover:bg-cyan-500 hover:text-white hover:border-cyan-500 transition-all font-bold text-[8px] sm:text-[10px] uppercase tracking-widest shadow-sm">Edit</button>
+                <button @click="deleteSiswa(item.nisn)" class="bg-white dark:bg-slate-800 border border-rose-100 dark:border-rose-900/30 text-rose-500 px-3 py-2 rounded-xl hover:bg-rose-500 hover:text-white hover:border-rose-500 transition-all font-bold text-[8px] sm:text-[10px] uppercase tracking-widest shadow-sm">Hapus</button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Modal Detail -->
+    <div v-if="showModalDetail" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center z-[60] p-6">
+      <div class="bg-white w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-2xl p-8 shadow-2xl">
+        <div class="flex justify-between items-center mb-8 border-b border-slate-100 pb-6">
+          <div>
+            <h3 class="text-xl font-bold text-slate-700 uppercase tracking-wide">{{ selectedSiswa.nama_siswa }}</h3>
+            <p class="text-slate-500 font-semibold mt-1 text-sm">Laporan Rincian Nilai Semester 1 - 5</p>
+          </div>
+          <button @click="showModalDetail = false" class="text-slate-400 hover:text-slate-600 transition-colors p-2">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div v-for="s in 5" :key="s" class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-2 opacity-5">
+              <span class="text-4xl font-bold text-slate-700">{{ s }}</span>
+            </div>
+            <h4 class="font-bold text-slate-700 text-sm mb-4 uppercase tracking-wider border-b border-slate-200 pb-2 flex justify-between items-center relative z-10">
+              <span>Semester {{ s }}</span>
+              <span v-if="calculateSmtAverage(selectedSiswa.nisn, s) > 0" class="bg-indigo-600 text-white px-2 py-0.5 rounded text-[10px] font-bold shadow-sm">Avg: {{ calculateSmtAverage(selectedSiswa.nisn, s) }}</span>
+            </h4>
+            <div class="space-y-3">
+              <div v-for="n in filterNilai(selectedSiswa.nisn, s)" class="flex justify-between items-center border-b border-slate-100 pb-2 last:border-0 last:pb-0">
+                <span class="text-xs font-semibold text-slate-600 truncate pr-4">{{ n.mata_pelajaran }}</span>
+                <span class="font-bold text-slate-700 text-sm">{{ n.nilai }}</span>
+              </div>
+              <div v-if="filterNilai(selectedSiswa.nisn, s).length === 0" class="text-xs text-slate-400 py-2 text-center bg-white rounded-md border border-slate-100">Belum ada data input</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Edit -->
+    <div v-if="showModalEdit" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center z-[70] p-6">
+      <div class="bg-slate-50 w-full max-w-5xl max-h-[95vh] overflow-y-auto rounded-2xl shadow-2xl relative">
+        <div class="bg-white p-8 border-b border-slate-200 sticky top-0 z-10 flex justify-between items-center">
+          <div>
+            <h3 class="text-xl font-bold text-slate-700 uppercase tracking-wide">Panel Edit Data Rapor</h3>
+            <p class="text-slate-500 font-semibold mt-1 text-sm">Update identitas dan nilai secara keseluruhan</p>
+          </div>
+          <button @click="showModalEdit = false" class="bg-white border border-slate-300 text-slate-600 hover:bg-slate-50 px-4 py-2 rounded-lg font-semibold text-sm transition-colors shadow-sm">Batal</button>
+        </div>
+
+        <div class="p-8">
+          <div class="grid grid-cols-3 gap-6 mb-8 bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+            <div>
+              <label class="text-xs font-bold text-slate-500 uppercase tracking-widest block mb-2">Nama Lengkap</label>
+              <input type="text" v-model="editForm.nama" class="w-full bg-slate-50 border border-slate-200 px-4 py-3 rounded-lg text-sm font-bold text-slate-700 outline-none focus:border-slate-500 transition-colors uppercase">
+            </div>
+            <div>
+              <label class="text-xs font-bold text-slate-500 uppercase tracking-widest block mb-2">NISN</label>
+              <input type="text" v-model="editForm.nisn" class="w-full bg-slate-50 border border-slate-200 px-4 py-3 rounded-lg text-sm font-bold text-slate-700 outline-none focus:border-slate-500 transition-colors">
+            </div>
+            <div>
+              <label class="text-xs font-bold text-slate-500 uppercase tracking-widest block mb-2">Kelas</label>
+              <select v-model="editForm.kelas" class="w-full bg-slate-50 border border-slate-200 px-4 py-3 rounded-lg text-sm font-bold text-slate-700 outline-none focus:border-slate-500 transition-colors">
+                <option v-for="k in listKelas" :value="k">{{ k }}</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+            <div v-for="s in 5" :key="s" class="bg-white p-6 border border-slate-200 rounded-xl shadow-sm hover:border-slate-300 transition-colors">
+              <div class="flex justify-between items-center mb-6">
+                <h4 class="font-bold text-slate-700 uppercase tracking-wider text-sm">Semester {{ s }}</h4>
+                <button @click="editForm.semesters[s].push({mapel:'', nilai:''})" class="text-slate-600 hover:text-slate-700 border border-slate-200 bg-slate-50 text-xs px-3 py-1.5 rounded-md font-semibold transition-colors shadow-sm">+ Tambah</button>
+              </div>
+              
+              <div class="space-y-3">
+                <div v-for="(row, i) in editForm.semesters[s]" :key="i" class="flex gap-3">
+                  <select v-model="row.mapel" class="flex-1 bg-slate-50 border border-slate-200 px-3 py-2 rounded-lg text-xs font-semibold outline-none focus:border-slate-400">
+                    <option value="">Pilih Mata Pelajaran</option>
+                    <option v-for="m in listMapel" :value="m">{{ m }}</option>
+                  </select>
+                  <input type="number" v-model="row.nilai" min="0" max="100" @input="if(row.nilai > 100) row.nilai = 100; if(row.nilai < 0) row.nilai = 0" @wheel="$event.target.blur()" placeholder="Nilai" class="w-20 bg-slate-50 border border-slate-200 px-3 py-2 rounded-lg text-center font-bold text-sm outline-none focus:border-slate-400">
+                  <button @click="editForm.semesters[s].splice(i, 1)" class="text-slate-400 hover:text-red-500 p-2"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg></button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <button @click="saveUpdate" class="w-full bg-slate-900 text-white py-4 rounded-xl font-bold text-sm shadow-md hover:bg-slate-800 transition-colors uppercase tracking-widest">
+            Simpan Pembaruan Data
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</template>
